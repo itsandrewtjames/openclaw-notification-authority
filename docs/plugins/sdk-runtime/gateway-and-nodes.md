@@ -383,6 +383,17 @@ admission.
     Assertions reject after the callback settles. This checks identity only; it
     grants no permission and cannot roll back an external mutation.
 
+    `await api.runtime.gateway.withAuthorizedSessionNotificationRecipient?.({ profileId, deviceId, sessionKey, agentId? }, start)`
+    checks whether a previously verified, registered named recipient can read a
+    session. The Gateway rechecks the paired operator device, its person binding,
+    current profile, scopes, role, and session sharing policy before starting
+    delivery. Installed plugins must use the profile and device recorded at
+    their authenticated notification registration. The callback must immediately
+    start the outbound transport and receives no recipient identity credentials.
+    If the capability is unavailable, authorization is denied, or the check
+    fails, suppress the notification. This capability covers named-recipient
+    session notifications only.
+
   </Accordion>
   <Accordion title="api.runtime.nodes">
     List connected nodes and invoke a node-host command from Gateway-loaded plugin code or from plugin CLI commands. Use this when a plugin owns local work on a paired device, for example a browser or audio bridge on another Mac.

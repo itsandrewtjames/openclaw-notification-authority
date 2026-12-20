@@ -206,6 +206,10 @@ export type PluginRuntime = PluginRuntimeCore & {
     subscribeSessionChanges: (
       listener: (event: { agentId: string; sessionKey: string; factsInvalidated?: string }) => void,
     ) => () => void;
+    withAuthorizedSessionNotificationRecipient?: <T>(
+      params: import("../../gateway/plugin-notification-recipient.js").SessionNotificationRecipient,
+      start: () => T | Promise<T>,
+    ) => Promise<T | undefined>;
     withUserProfileIdentity?: <T>(
       params: {
         profileId: string;
