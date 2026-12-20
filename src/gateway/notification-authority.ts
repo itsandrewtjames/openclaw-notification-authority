@@ -19,7 +19,7 @@ import {
   prepareSessionMutationFacts,
   type SessionFactsRead,
 } from "./session-sharing-preparation.js";
-import { prepareProjectedSessionSharing } from "./session-sharing-read.js";
+import { canReceiveSessionEvent, prepareProjectedSessionSharing } from "./session-sharing-read.js";
 import { resolveSessionStoreIdentity } from "./session-store-key.js";
 
 export type NotificationAuthoritySnapshot = {
@@ -98,6 +98,22 @@ export function canNotificationRecipientReceive(
     cfg: snapshot.cfg,
     client,
     sessionAccess: () => notificationSessionAccess(snapshot, client),
+  });
+}
+
+export function canSessionNotificationRecipientReceive(
+  snapshot: NotificationAuthoritySnapshot,
+  client: GatewayClient,
+  sessionKey: string,
+  agentId: string,
+): boolean {
+  return canReceiveSessionEvent({
+    cfg: snapshot.cfg,
+    client,
+    prepared: notificationSessionAccess(snapshot, client),
+    sessionKeys: [sessionKey],
+    agentId,
+    event: "chat",
   });
 }
 

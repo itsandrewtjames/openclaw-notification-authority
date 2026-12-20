@@ -396,6 +396,7 @@ export function createPluginRuntimeResolver(state: PluginRegistryState) {
         if (prop === "gateway") {
           const gateway: PluginRuntime["gateway"] = getRuntimeProperty();
           const withIdentity = gateway.withUserProfileIdentity;
+          const withNotificationRecipient = gateway.withAuthorizedSessionNotificationRecipient;
           const resolveGitHubAccount = gateway.resolveGitHubAccount;
           return {
             isAvailable: () => runWithPluginScope(() => gateway.isAvailable(), false),
@@ -426,6 +427,15 @@ export function createPluginRuntimeResolver(state: PluginRegistryState) {
                   runWithPluginScope(() => listener(event)),
                 ),
               ),
+            withAuthorizedSessionNotificationRecipient: withNotificationRecipient
+              ? (params, start) =>
+                  runWithPluginScope(() =>
+                    withNotificationRecipient(params, () => {
+                      assertRuntimeCurrent();
+                      return start();
+                    }),
+                  )
+              : undefined,
             withUserProfileIdentity: withIdentity
               ? async (params, run) =>
                   await runWithCurrentPluginScope(() =>

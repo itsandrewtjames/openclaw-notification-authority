@@ -45,6 +45,7 @@ import { captureEnvironmentKey } from "../shared/environment-key.js";
 import { bindInProcessSessionDeliveryGeneration } from "./in-process-session-delivery.js";
 import { authorizeOperatorScopesForRequiredScope } from "./method-scopes.js";
 import { APPROVALS_SCOPE, normalizeOperatorScopeList } from "./operator-scopes.js";
+import { withAuthorizedSessionNotificationRecipient } from "./plugin-notification-recipient.js";
 import type { GatewayNodeInvokeStream } from "./server-methods/shared-types.js";
 import type { GatewayContextResolver, GatewayRequestHandler } from "./server-methods/types.js";
 import {
@@ -376,6 +377,16 @@ function createGatewayPluginRuntimeBindings(
         appendAgentMessage: (params) =>
           appendTrustedPluginAgentMessage(params, resolveBoundGatewayContext),
         subscribeSessionChanges: subscribeRuntimeSessionChanges,
+        withAuthorizedSessionNotificationRecipient: (params, start) => {
+          if (!resolveBoundGatewayContext || !getPluginRuntimeGatewayRequestScope()?.pluginId) {
+            return Promise.resolve(undefined);
+          }
+          return withAuthorizedSessionNotificationRecipient(
+            params,
+            start,
+            resolveBoundGatewayContext,
+          );
+        },
         withUserProfileIdentity: (params, run) =>
           withTrustedPluginUserProfileIdentity(params, run, resolveBoundGatewayContext),
         resolveGitHubAccount: (params) =>
